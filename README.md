@@ -1,6 +1,6 @@
 # 2inference Node.js SDK
 
-Recognize speech from audio or video with JavaScript or TypeScript on Node.js 22.12+. The SDK uses the built-in Fetch API. All requests return promises. Streamed transcriptions are async iterables.
+Use the 2inference API with JavaScript or TypeScript on Node.js 22.12+. The SDK uses the built-in Fetch API. All requests return promises. Streamed transcriptions are async iterables.
 
 ## Install
 
@@ -10,13 +10,26 @@ npm install 2inference
 
 Set `TOINFERENCE_API_KEY` in your server environment or pass `apiKey` to the constructor. The existing `API_KEY` environment variable is also supported.
 
+## Resources
+
+The client owns credentials, cancellation, timeouts and error handling. Use a resource for the task you want to perform. Speech recognition lives under `client.asr`, including its own job queue. Other types of inference can use the same client without adopting speech inputs or transcript events.
+
+| Operation | Node.js 0.2 | Compatible 0.1 spelling |
+| --- | --- | --- |
+| Transcribe | `client.asr.transcribe` | `client.transcriptions.create` |
+| Submit a job | `client.asr.jobs.create` | `client.jobs.create` |
+| Read a job | `client.asr.jobs.retrieve` | `client.jobs.retrieve` |
+| OpenAI-compatible ASR | `client.asr.transcribeOpenAI` | `client.audio.transcriptions.create` |
+
+For endpoints without a typed resource, use `await client.request(method, path, options)` with a relative API path starting with `/`. Pass `{ json: input }` for structured data or `{ body }` for FormData, binary input or a ReadableStream. The result is a checked Fetch Response. Use `await response.json()`, `await response.arrayBuffer()` or pipe `response.body` to a writer for large outputs.
+
 ## Transcribe a file
 
 ```ts
 import ToInference from '2inference';
 
 const client = new ToInference();
-const result = await client.transcriptions.create({
+const result = await client.asr.transcribe({
   file: './speech.wav',
   word_timestamps: true,
 });
@@ -31,7 +44,7 @@ CommonJS applications can use `const { ToInference } = require('2inference')`. P
 ## Stream the transcript
 
 ```ts
-const stream = await client.transcriptions.create({
+const stream = await client.asr.transcribe({
   file: './speech.wav',
   stream: true,
 });
@@ -48,7 +61,7 @@ Each delta includes the original spacing. The terminal `final` event contains th
 ```ts
 import { createReadStream } from 'node:fs';
 
-const stream = await client.audio.transcriptions.create({
+const stream = await client.asr.transcribeOpenAI({
   model: 'gigaam-v4',
   file: createReadStream('./speech.wav'),
   stream: true,
@@ -64,9 +77,9 @@ With `stream: false`, this method returns an object with a `text` field. The nat
 ## Queue and polling
 
 ```ts
-const ticket = await client.jobs.create({ file: './speech.wav' });
+const ticket = await client.asr.jobs.create({ file: './speech.wav' });
 for (;;) {
-  const job = await client.jobs.retrieve(ticket.request_id, { wait_seconds: 30 });
+  const job = await client.asr.jobs.retrieve(ticket.request_id, { wait_seconds: 30 });
   if (job.status === 'failed') throw Error(job.error.message);
   if (job.status === 'completed') {
     console.log(job.text);
