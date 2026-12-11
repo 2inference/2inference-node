@@ -35,14 +35,17 @@ try {
     import ToInference, { type NativeEvent, type Transcription, type AudioEvent } from '2inference';
     const client = new ToInference({apiKey:'test'});
     async function example(file: string) {
-      const result: Transcription = await client.transcriptions.create({file});
+      const result: Transcription = await client.asr.transcribe({file});
       const text: string = result.text;
-      const native: AsyncIterable<NativeEvent> = await client.transcriptions.create({file,stream:true});
-      const audio: AsyncIterable<AudioEvent> = await client.audio.transcriptions.create({file,stream:true});
-      const fallback = await client.transcriptions.create({file,allow_queue_fallback:true});
+      const native: AsyncIterable<NativeEvent> = await client.asr.transcribe({file,stream:true});
+      const audio: AsyncIterable<AudioEvent> = await client.asr.transcribeOpenAI({file,stream:true});
+      const fallback = await client.asr.transcribe({file,allow_queue_fallback:true});
       if (fallback.status === 'completed') console.log(fallback.text);
       else console.log(fallback.request_id);
-      return {text,native,audio};
+      const response: Response = await client.request('POST', '/custom', {json: {input: [1, 2]}});
+      const job = await client.asr.jobs.create({file});
+      await client.asr.jobs.retrieve(job.request_id);
+      return {text,native,audio,response};
     }
   `,
   );
