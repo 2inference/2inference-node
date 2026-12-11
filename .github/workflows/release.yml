@@ -63,7 +63,8 @@ jobs:
           path: dist
       - name: Publish the verified tarball
         run: |
-          tarball=(dist/2inference-*.tgz)
+          # npm interprets a bare owner/name argument as a GitHub repository.
+          tarball=(./dist/2inference-*.tgz)
           version=$(tar -xOzf "${tarball[0]}" package/package.json | jq -r .version)
           status=$(curl --silent --show-error --output metadata.json --write-out '%{http_code}' "https://registry.npmjs.org/2inference/$version")
           case "$status" in
