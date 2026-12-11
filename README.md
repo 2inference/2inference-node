@@ -4,13 +4,11 @@ Recognize speech from audio or video with JavaScript or TypeScript on Node.js 22
 
 ## Install
 
-Until the first npm release, download the **npm-package** artifact from a successful [main build](https://github.com/2inference/2inference-node/actions/workflows/release.yml?query=branch%3Amain), unzip it and install the tarball:
-
 ```sh
-npm install ./2inference-0.1.0.tgz
+npm install 2inference
 ```
 
-After publication use `npm install 2inference`. Set `TOINFERENCE_API_KEY` in your server environment or pass `apiKey` to the constructor. The existing `API_KEY` environment variable is also supported.
+Set `TOINFERENCE_API_KEY` in your server environment or pass `apiKey` to the constructor. The existing `API_KEY` environment variable is also supported.
 
 ## Transcribe a file
 
@@ -92,10 +90,9 @@ HTTP failures throw `APIError`, with `status`, `code`, `request_id` and response
 ```sh
 npm ci
 npm test
-npm pack
-npm run check:package -- ./2inference-0.1.0.tgz
+npm run check:package -- "$(npm pack --silent)"
 ```
 
 Open a pull request from a feature branch into `main`. CI tests the SDK on Node 22, 24 and 26, packs it, installs the resulting tarball into an empty consumer project, and checks ESM, CommonJS and TypeScript imports. Bump the package and lockfile version for each new npm release.
 
-For automatic publishing, authorize GitHub Actions for the npm package `2inference`, repository `2inference/2inference-node`, workflow `release.yml`, environment `npm`, using [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/). Then set the GitHub repository variable `NPM_PUBLISH_ENABLED=true`. Pushes to `main` publish the tested tarball using OIDC. To publish an existing commit, run the workflow manually on `main`. Builds and artifact downloads work before publishing is enabled.
+When a new version reaches `main`, [GitHub Actions](https://github.com/2inference/2inference-node/actions/workflows/release.yml) publishes the tested tarball to [npm](https://www.npmjs.com/package/2inference) via Trusted Publishing. The `npm` environment permits releases from `main` only. To retry a release, run the workflow manually on `main`.

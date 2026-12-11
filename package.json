@@ -1,6 +1,6 @@
 {
   "name": "2inference",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript and TypeScript SDK for the 2inference speech API",
   "type": "module",
   "main": "./dist/index.js",
